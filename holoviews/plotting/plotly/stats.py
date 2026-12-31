@@ -162,6 +162,19 @@ class ViolinPlot(MultiDistributionPlot):
         standard deviation is also drawn.""",
     )
 
+    inner = param.Selector(
+        objects=["box", "quartiles", "stick", "auto", None],
+        default="auto",
+        doc="""
+        Inner visual indicator for distribution values:
+
+        * box - A small box plot
+        * stick - Lines indicating each sample value
+        * quartiles - Indicates first, second and third quartiles
+        * auto - Preserves the existing box and meanline settings
+        * None - Hides the inner box plot""",
+    )
+
     style_opts = ["visible", "color", "alpha", "outliercolor", "marker", "size"]
 
     _style_key = "marker"
@@ -174,4 +187,9 @@ class ViolinPlot(MultiDistributionPlot):
         options = super().graph_options(element, ranges, style, **kwargs)
         options["meanline"] = {"visible": self.meanline}
         options["box"] = {"visible": self.box}
+        if self.inner == "box":
+            options["box"] = {"visible": True}
+        elif self.inner is None:
+            options["box"] = {"visible": False}
+            options["meanline"] = {"visible": False}
         return options
