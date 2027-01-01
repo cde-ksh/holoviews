@@ -192,4 +192,5 @@ class ViolinPlot(MultiDistributionPlot):
         elif self.inner is None:
             options["box"] = {"visible": False}
             options["meanline"] = {"visible": False}
+
         return options

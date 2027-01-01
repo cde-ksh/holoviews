@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 import holoviews as hv
 from holoviews.testing import assert_data_equal
@@ -65,3 +66,44 @@ class TestViolinPlot(TestPlotlyPlot):
         element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(visible=False)
         state = self._get_plot_state(element)
         assert state["data"][0]["visible"] is False
+
+    def test_violin_inner_box(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(inner="box", box=False)
+        state = self._get_plot_state(element)
+        assert state["data"][0]["box"]["visible"] is True
+
+    def test_violin_inner_none(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(inner=None, box=True, meanline=True)
+        state = self._get_plot_state(element)
+        assert state["data"][0]["box"]["visible"] is False
+        assert state["data"][0]["meanline"]["visible"] is False
+
+    def test_violin_inner_invalid(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(inner="invalid")
+        with pytest.raises(ValueError, match=r"ViolinPlot\.inner"):
+            self._get_plot_state(element)
+
+    def test_violin_default_box(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts()
+        state = self._get_plot_state(element)
+        assert state["data"][0]["box"]["visible"] is True
+
+    def test_violin_box_false(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(box=False)
+        state = self._get_plot_state(element)
+        assert state["data"][0]["box"]["visible"] is False
+
+    def test_violin_box_true(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(box=True)
+        state = self._get_plot_state(element)
+        assert state["data"][0]["box"]["visible"] is True
+
+    def test_violin_meanline_true(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(meanline=True)
+        state = self._get_plot_state(element)
+        assert state["data"][0]["meanline"]["visible"] is True
+
+    def test_violin_meanline_false(self):
+        element = hv.Violin([1, 1, 2, 3, 3, 4, 5, 5]).opts(meanline=False)
+        state = self._get_plot_state(element)
+        assert state["data"][0]["meanline"]["visible"] is False
